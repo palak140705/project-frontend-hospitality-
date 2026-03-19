@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedPulse — Live Bed Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <div class="cursor-dot" id="cursorDot"></div>
+  <div class="page-noise"></div>
+
+  <!-- ════ FLOATING NAV ISLAND ════ -->
+  <nav class="nav-island" id="navIsland">
+    <div class="nav-brand">
+      <div class="nav-pulse-ring"></div>
+      <span class="nav-logo-text">MED<em>PULSE</em></span>
+    </div>
+    <div class="nav-links">
+      <button class="nl active" data-view="home" onclick="switchView('home',this)">Overview</button>
+      <button class="nl" data-view="hospitals" onclick="switchView('hospitals',this)">Hospitals</button>
+      <button class="nl" data-view="map" onclick="switchView('map',this)">Map</button>
+      <button class="nl" data-view="hospital-panel" onclick="switchView('hospital-panel',this)">Hospital Portal</button>
+    </div>
+    <div class="nav-right">
+      <div class="live-badge"><span class="lb-dot"></span>LIVE</div>
+      <div class="nav-clock" id="navClock">00:00</div>
+    </div>
+  </nav>
+
+  <!-- ════ VIEW: HOME ════ -->
+  <section class="view active" id="view-home">
+    <div class="hero-strip">
+      <div class="hero-left">
+        <div class="hero-eyebrow"><span class="eyebrow-dot"></span>Real-time bed intelligence across India</div>
+        <h1 class="hero-title">
+          <span class="ht-line">Hospital</span>
+          <span class="ht-line accent-line"><em>Bed</em> Status</span>
+          <span class="ht-line">at a Glance.</span>
+        </h1>
+        <p class="hero-desc">Track ICU, oxygen, ventilator &amp; general beds live. No lag. No guesswork.</p>
+        <div class="hero-actions">
+          <button class="btn-pill-primary" onclick="switchView('hospitals', document.querySelector('[data-view=hospitals]'))">Find a Bed <span class="btn-arrow">→</span></button>
+          <button class="btn-pill-ghost" onclick="openAdmissionModal()">Request Admission</button>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="hero-stat-block">
+          <div class="hsb-item"><div class="hsb-num" id="cnt-1">0</div><div class="hsb-label">Beds Available</div><div class="hsb-bar"><div class="hsb-fill" style="--pct:72%;--clr:#22c55e"></div></div></div>
+          <div class="hsb-item"><div class="hsb-num" id="cnt-2">0</div><div class="hsb-label">ICU Available</div><div class="hsb-bar"><div class="hsb-fill" style="--pct:45%;--clr:#f59e0b"></div></div></div>
+          <div class="hsb-item"><div class="hsb-num" id="cnt-3">0</div><div class="hsb-label">Ventilators</div><div class="hsb-bar"><div class="hsb-fill" style="--pct:28%;--clr:#ef4444"></div></div></div>
+          <div class="hsb-item"><div class="hsb-num" id="cnt-4">0</div><div class="hsb-label">Hospitals Online</div><div class="hsb-bar"><div class="hsb-fill" style="--pct:100%;--clr:#3b82f6"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ticker-wrap">
+      <div class="ticker-label">LIVE UPDATES</div>
+      <div class="ticker-track"><div class="ticker-inner" id="tickerInner">
+        <span>Apollo Mumbai → General: 210 beds ✓</span><span>AIIMS Delhi → ICU: 8 beds ⚠</span><span>Fortis Gurugram → FULL 🔴</span><span>Medanta → Ventilators: 8 available ✓</span><span>Max Delhi → Oxygen: 9 beds ⚠</span><span>Kokilaben Mumbai → ICU: 32 beds ✓</span><span>Apollo Mumbai → General: 210 beds ✓</span><span>AIIMS Delhi → ICU: 8 beds ⚠</span><span>Fortis Gurugram → FULL 🔴</span><span>Medanta → Ventilators: 8 available ✓</span>
+      </div></div>
+    </div>
+
+    <div class="bento-grid">
+      <div class="bento-card bc-feature" onclick="openDetail(1)">
+        <div class="bc-tag">Most Available</div>
+        <div class="bc-hospital-name">Kokilaben<br>Dhirubhai Ambani</div>
+        <div class="bc-city">📍 Mumbai, Maharashtra</div>
+        <div class="bc-beds-visual">
+          <div class="bv-item"><span class="bv-num">120</span><span class="bv-lbl">General</span></div>
+          <div class="bv-divider"></div>
+          <div class="bv-item"><span class="bv-num">32</span><span class="bv-lbl">ICU</span></div>
+          <div class="bv-divider"></div>
+          <div class="bv-item"><span class="bv-num">44</span><span class="bv-lbl">O₂</span></div>
+          <div class="bv-divider"></div>
+          <div class="bv-item"><span class="bv-num">12</span><span class="bv-lbl">Vent.</span></div>
+        </div>
+        <div class="bc-status-strip available">● BEDS AVAILABLE</div>
+        <div class="bc-cta">View Details →</div>
+      </div>
+
+      <div class="bento-card bc-alert">
+        <div class="bc-tag bc-tag-red">⚠ Critical Alert</div>
+        <div class="bc-alert-title">Fortis Memorial</div>
+        <div class="bc-alert-sub">Gurugram — All beds occupied</div>
+        <div class="bc-alert-icon">🚨</div>
+        <div class="bc-status-strip full">● FULLY OCCUPIED</div>
+      </div>
+
+      <div class="bento-card bc-search">
+        <div class="bc-tag">Quick Search</div>
+        <div class="bcs-label">Find beds in your city</div>
+        <div class="bcs-input-wrap">
+          <input type="text" class="bcs-input" placeholder="Type city name…" oninput="quickSearch(this.value)" />
+          <span class="bcs-ico">⌕</span>
+        </div>
+        <div class="bcs-results" id="quickResults"></div>
+      </div>
+
+      <div class="bento-card bc-donut">
+        <div class="bc-tag">Network Overview</div>
+        <svg class="donut-svg" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="46" fill="none" stroke="#f1f5f9" stroke-width="16"/>
+          <circle cx="60" cy="60" r="46" fill="none" stroke="#22c55e" stroke-width="16" stroke-dasharray="130 160" stroke-dashoffset="0" transform="rotate(-90 60 60)"/>
+          <circle cx="60" cy="60" r="46" fill="none" stroke="#f59e0b" stroke-width="16" stroke-dasharray="48 242" stroke-dashoffset="-130" transform="rotate(-90 60 60)"/>
+          <circle cx="60" cy="60" r="46" fill="none" stroke="#ef4444" stroke-width="16" stroke-dasharray="52 238" stroke-dashoffset="-178" transform="rotate(-90 60 60)"/>
+          <text x="60" y="56" text-anchor="middle" font-family="Bebas Neue" font-size="19" fill="#0f172a">62%</text>
+          <text x="60" y="69" text-anchor="middle" font-family="Instrument Sans" font-size="7" fill="#94a3b8">Occupied</text>
+        </svg>
+        <div class="donut-legend">
+          <div class="dl-row"><div class="dl-dot" style="background:#22c55e"></div><span>Available 38%</span></div>
+          <div class="dl-row"><div class="dl-dot" style="background:#f59e0b"></div><span>Limited 18%</span></div>
+          <div class="dl-row"><div class="dl-dot" style="background:#ef4444"></div><span>Critical 24%</span></div>
+        </div>
+      </div>
+
+      <div class="bento-card bc-cities">
+        <div class="bc-tag">By City</div>
+        <div class="city-list">
+          <div class="city-row" onclick="switchView('hospitals', document.querySelector('[data-view=hospitals]'))"><span class="city-name">Mumbai</span><div class="city-bar"><div style="width:78%;background:#22c55e;height:100%;border-radius:4px"></div></div><span class="city-count">8</span></div>
+          <div class="city-row" onclick="switchView('hospitals', document.querySelector('[data-view=hospitals]'))"><span class="city-name">Delhi</span><div class="city-bar"><div style="width:55%;background:#f59e0b;height:100%;border-radius:4px"></div></div><span class="city-count">6</span></div>
+          <div class="city-row" onclick="switchView('hospitals', document.querySelector('[data-view=hospitals]'))"><span class="city-name">Gurugram</span><div class="city-bar"><div style="width:30%;background:#ef4444;height:100%;border-radius:4px"></div></div><span class="city-count">4</span></div>
+          <div class="city-row" onclick="switchView('hospitals', document.querySelector('[data-view=hospitals]'))"><span class="city-name">Bangalore</span><div class="city-bar"><div style="width:65%;background:#22c55e;height:100%;border-radius:4px"></div></div><span class="city-count">5</span></div>
+          <div class="city-row" onclick="switchView('hospitals', document.querySelector('[data-view=hospitals]'))"><span class="city-name">Chennai</span><div class="city-bar"><div style="width:42%;background:#f59e0b;height:100%;border-radius:4px"></div></div><span class="city-count">3</span></div>
+        </div>
+      </div>
+
+      <div class="bento-card bc-emergency">
+        <div class="bc-emerg-pulse"></div>
+        <div class="bc-emerg-title">Emergency?</div>
+        <div class="bc-emerg-sub">Skip the queue — request immediate admission</div>
+        <button class="bc-emerg-btn" onclick="openAdmissionModal()">Request Now →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════ VIEW: HOSPITALS ════ -->
+  <section class="view" id="view-hospitals">
+    <div class="view-header">
+      <div class="vh-left">
+        <div class="vh-eyebrow">All Hospitals</div>
+        <h2 class="vh-title">Find Your Nearest<br><em>Available Bed</em></h2>
+      </div>
+      <div class="vh-right">
+        <div class="search-pill-wrap">
+          <input type="text" class="search-pill-input" placeholder="Search hospital or city…" oninput="filterHospitals(this.value)" />
+          <span>⌕</span>
+        </div>
+        <div class="filter-chips">
+          <button class="fc active" onclick="setFilter(this,'all')">All</button>
+          <button class="fc" onclick="setFilter(this,'green')">✓ Available</button>
+          <button class="fc" onclick="setFilter(this,'yellow')">⚠ Limited</button>
+          <button class="fc" onclick="setFilter(this,'red')">✕ Full</button>
+        </div>
+      </div>
+    </div>
+    <div class="hosp-list-grid" id="hospListGrid"></div>
+  </section>
+
+  <!-- ════ VIEW: DETAIL ════ -->
+  <section class="view" id="view-detail">
+    <button class="back-island" onclick="switchView('hospitals', document.querySelector('[data-view=hospitals]'))">← Back to Hospitals</button>
+    <div class="detail-layout">
+      <div class="detail-left">
+        <div class="detail-header-card">
+          <div class="dhc-accent" id="detAccent"></div>
+          <div class="dhc-body">
+            <div class="dhc-name" id="detName">Hospital Name</div>
+            <div class="dhc-meta"><span id="detCity">City</span> &nbsp;·&nbsp; <span id="detSpec">Speciality</span></div>
+            <div class="dhc-tags">
+              <span class="dhc-tag">NABH Accredited</span>
+              <span class="dhc-tag">24×7 Emergency</span>
+              <span class="dhc-tag">Blood Bank</span>
+            </div>
+          </div>
+        </div>
+        <div class="bed-breakdown">
+          <div class="bb-title">Bed Availability</div>
+          <div class="bb-grid">
+            <div class="bb-card" style="--accent:#22c55e">
+              <div class="bbc-icon">🛏</div>
+              <div class="bbc-num" id="detGen">—</div>
+              <div class="bbc-label">General</div>
+              <div class="bbc-of" id="detGenOf">of 300</div>
+              <div class="bbc-ring"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="24" fill="none" stroke="#e2e8f0" stroke-width="5"/><circle id="ringGen" cx="30" cy="30" r="24" fill="none" stroke="#22c55e" stroke-width="5" stroke-dasharray="150 151" stroke-linecap="round" transform="rotate(-90 30 30)"/></svg></div>
+            </div>
+            <div class="bb-card" style="--accent:#f59e0b">
+              <div class="bbc-icon">💉</div>
+              <div class="bbc-num" id="detIcu">—</div>
+              <div class="bbc-label">ICU</div>
+              <div class="bbc-of" id="detIcuOf">of 60</div>
+              <div class="bbc-ring"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="24" fill="none" stroke="#e2e8f0" stroke-width="5"/><circle id="ringIcu" cx="30" cy="30" r="24" fill="none" stroke="#f59e0b" stroke-width="5" stroke-dasharray="60 151" stroke-linecap="round" transform="rotate(-90 30 30)"/></svg></div>
+            </div>
+            <div class="bb-card" style="--accent:#8b5cf6">
+              <div class="bbc-icon">🫁</div>
+              <div class="bbc-num" id="detOxy">—</div>
+              <div class="bbc-label">Oxygen</div>
+              <div class="bbc-of" id="detOxyOf">of 80</div>
+              <div class="bbc-ring"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="24" fill="none" stroke="#e2e8f0" stroke-width="5"/><circle id="ringOxy" cx="30" cy="30" r="24" fill="none" stroke="#8b5cf6" stroke-width="5" stroke-dasharray="95 151" stroke-linecap="round" transform="rotate(-90 30 30)"/></svg></div>
+            </div>
+            <div class="bb-card" style="--accent:#ef4444">
+              <div class="bbc-icon">🔬</div>
+              <div class="bbc-num" id="detVent">—</div>
+              <div class="bbc-label">Ventilator</div>
+              <div class="bbc-of" id="detVentOf">of 20</div>
+              <div class="bbc-ring"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="24" fill="none" stroke="#e2e8f0" stroke-width="5"/><circle id="ringVent" cx="30" cy="30" r="24" fill="none" stroke="#ef4444" stroke-width="5" stroke-dasharray="23 151" stroke-linecap="round" transform="rotate(-90 30 30)"/></svg></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="detail-right">
+        <div class="contact-card">
+          <div class="cc-title">Contact Information</div>
+          <div class="cc-item"><div class="cc-ico">📞</div><div><div class="cc-lbl">Emergency</div><div class="cc-val">1800-XXX-XXXX</div></div></div>
+          <div class="cc-item"><div class="cc-ico">📧</div><div><div class="cc-lbl">Email</div><div class="cc-val">info@hospital.example</div></div></div>
+          <div class="cc-item"><div class="cc-ico">📍</div><div><div class="cc-lbl">Address</div><div class="cc-val" id="detAddr">—</div></div></div>
+          <div class="cc-item"><div class="cc-ico">🕐</div><div><div class="cc-lbl">Hours</div><div class="cc-val">24 × 7 Always Open</div></div></div>
+        </div>
+        <div class="det-actions">
+          <button class="det-btn-primary" onclick="openAdmissionModal()">📋 Request Admission</button>
+          <button class="det-btn-emergency" onclick="showToast('📞 Connecting to emergency line…','warn')">🚨 Emergency Call</button>
+        </div>
+        <div class="map-placeholder-card">
+          <div class="mpc-icon">🗺</div>
+          <div class="mpc-text">Live map integration ready</div>
+          <div class="mpc-sub">Backend connection will render hospital pin here</div>
+        </div>
+        <div class="upd-stamp"><span class="upd-dot"></span>Last updated 2 min ago</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════ VIEW: MAP ════ -->
+  <section class="view" id="view-map">
+    <div class="view-header">
+      <div class="vh-left">
+        <div class="vh-eyebrow">Hospital Map</div>
+        <h2 class="vh-title">Locations &amp; <em>Status</em></h2>
+      </div>
+    </div>
+    <div class="map-view-body">
+      <div class="map-canvas-big">
+        <svg width="100%" height="100%" viewBox="0 0 900 420" preserveAspectRatio="none">
+          <defs><pattern id="bigGrid" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M 60 0 L 0 0 0 60" fill="none" stroke="rgba(13,148,136,0.1)" stroke-width="1"/></pattern></defs>
+          <rect width="100%" height="100%" fill="url(#bigGrid)"/>
+          <line x1="0" y1="210" x2="900" y2="200" stroke="rgba(13,148,136,0.15)" stroke-width="2"/>
+          <line x1="270" y1="0" x2="250" y2="420" stroke="rgba(13,148,136,0.1)" stroke-width="1.5"/>
+          <line x1="580" y1="0" x2="560" y2="420" stroke="rgba(13,148,136,0.1)" stroke-width="1.5"/>
+          <ellipse cx="450" cy="210" rx="160" ry="90" fill="rgba(13,148,136,0.04)" stroke="rgba(13,148,136,0.18)" stroke-width="2" stroke-dasharray="8,5"/>
+        </svg>
+        <div class="map-pin-big" style="left:18%;top:30%"><div class="mpb-dot mpb-green"></div><div class="mpb-label">Apollo</div><div class="mpb-popup"><strong>Apollo Hospitals</strong><br>Mumbai · 210 general beds<br><span style="color:#22c55e">● Available</span></div></div>
+        <div class="map-pin-big" style="left:44%;top:46%"><div class="mpb-dot mpb-amber"></div><div class="mpb-label">AIIMS</div><div class="mpb-popup"><strong>AIIMS Delhi</strong><br>New Delhi · 45 beds<br><span style="color:#f59e0b">⚠ Limited</span></div></div>
+        <div class="map-pin-big" style="left:64%;top:22%"><div class="mpb-dot mpb-red"></div><div class="mpb-label">Fortis</div><div class="mpb-popup"><strong>Fortis Memorial</strong><br>Gurugram · 0 beds<br><span style="color:#ef4444">✕ Full</span></div></div>
+        <div class="map-pin-big" style="left:77%;top:58%"><div class="mpb-dot mpb-green"></div><div class="mpb-label">Medanta</div><div class="mpb-popup"><strong>Medanta</strong><br>Gurugram · 67 beds<br><span style="color:#22c55e">● Available</span></div></div>
+        <div class="map-pin-big" style="left:32%;top:65%"><div class="mpb-dot mpb-amber"></div><div class="mpb-label">Max</div><div class="mpb-popup"><strong>Max Super Speciality</strong><br>Delhi · 18 beds<br><span style="color:#f59e0b">⚠ Limited</span></div></div>
+        <div class="map-pin-big" style="left:22%;top:58%"><div class="mpb-dot mpb-green"></div><div class="mpb-label">Kokilaben</div><div class="mpb-popup"><strong>Kokilaben Dhirubhai</strong><br>Mumbai · 120 beds<br><span style="color:#22c55e">● Available</span></div></div>
+      </div>
+      <div class="map-legend-bar">
+        <div class="mlb-item"><div class="mpb-dot mpb-green" style="width:12px;height:12px"></div>Available</div>
+        <div class="mlb-item"><div class="mpb-dot mpb-amber" style="width:12px;height:12px"></div>Limited</div>
+        <div class="mlb-item"><div class="mpb-dot mpb-red" style="width:12px;height:12px"></div>Full</div>
+        <span class="mlb-note">Click pins for details · Live map API integration ready</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════ VIEW: HOSPITAL PORTAL ════ -->
+  <section class="view" id="view-hospital-panel">
+    <div id="portalLogin">
+      <div class="portal-login-wrap">
+        <div class="plw-deco"><div class="plw-big-text">HOSPITAL<br>PORTAL</div></div>
+        <div class="plw-form-side">
+          <div class="plf-logo"><div class="plf-mark">+</div><div class="plf-brand">MedPulse <span>Hospital</span></div></div>
+          <h2 class="plf-title">Sign in to<br><em>your dashboard</em></h2>
+          <div class="plf-field"><label>Hospital Email</label><input type="email" id="pEmail" placeholder="admin@hospital.com" class="plf-input" /></div>
+          <div class="plf-field"><label>Password</label><input type="password" id="pPass" placeholder="••••••••" class="plf-input" /></div>
+          <div class="plf-row">
+            <label class="plf-check"><input type="checkbox"> Keep me signed in</label>
+            <span class="plf-link">Forgot password?</span>
+          </div>
+          <button class="plf-btn" onclick="doPortalLogin()">Sign In →</button>
+          <div class="plf-sub">Need access? <span class="plf-link">Contact MedPulse Admin</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="portalDash" style="display:none">
+      <div class="portal-topbar">
+        <div class="ptb-left">
+          <div class="ptb-title">Apollo Hospitals <span>· Mumbai</span></div>
+          <div class="ptb-sub">Hospital Admin Dashboard</div>
+        </div>
+        <div class="ptb-right">
+          <div class="ptb-tabs">
+            <button class="ptb-tab active" onclick="switchPortalTab('overview',this)">Overview</button>
+            <button class="ptb-tab" onclick="switchPortalTab('update',this)">Update Beds</button>
+            <button class="ptb-tab" onclick="switchPortalTab('table',this)">Bed Table</button>
+            <button class="ptb-tab" onclick="switchPortalTab('log',this)">Activity Log</button>
+          </div>
+          <button class="ptb-logout" onclick="doPortalLogout()">← Logout</button>
+        </div>
+      </div>
+
+      <!-- Portal Overview -->
+      <div class="portal-tab active" id="ptab-overview">
+        <div class="portal-stat-row">
+          <div class="psr-card psr-teal"><div class="psr-val">460</div><div class="psr-lbl">Total Beds</div><div class="psr-icon">🏥</div></div>
+          <div class="psr-card psr-green"><div class="psr-val" id="p-avail">287</div><div class="psr-lbl">Available</div><div class="psr-icon">✅</div></div>
+          <div class="psr-card psr-amber"><div class="psr-val" id="p-icu">24</div><div class="psr-lbl">ICU Available</div><div class="psr-icon">💉</div></div>
+          <div class="psr-card psr-violet"><div class="psr-val" id="p-oxy">50</div><div class="psr-lbl">Oxygen Beds</div><div class="psr-icon">🫁</div></div>
+          <div class="psr-card psr-red"><div class="psr-val" id="p-vent">3</div><div class="psr-lbl">Ventilators</div><div class="psr-icon">🔬</div></div>
+        </div>
+        <div class="portal-charts-row">
+          <div class="pcr-card">
+            <div class="pcr-title">Occupancy by Ward</div>
+            <div class="ow-chart">
+              <div class="ow-row"><span class="ow-lbl">General</span><div class="ow-track"><div class="ow-bar" style="width:70%;background:linear-gradient(90deg,#0d9488,#0fb8a9)"><span>70%</span></div></div><span class="ow-num">210</span></div>
+              <div class="ow-row"><span class="ow-lbl">ICU</span><div class="ow-track"><div class="ow-bar" style="width:40%;background:linear-gradient(90deg,#d97706,#f59e0b)"><span>40%</span></div></div><span class="ow-num">24</span></div>
+              <div class="ow-row"><span class="ow-lbl">Oxygen</span><div class="ow-track"><div class="ow-bar" style="width:63%;background:linear-gradient(90deg,#7c3aed,#a78bfa)"><span>63%</span></div></div><span class="ow-num">50</span></div>
+              <div class="ow-row"><span class="ow-lbl">Ventilator</span><div class="ow-track"><div class="ow-bar" style="width:15%;background:linear-gradient(90deg,#e11d48,#fb7185)"><span>15%</span></div></div><span class="ow-num">3</span></div>
+            </div>
+          </div>
+          <div class="pcr-card" style="align-items:center;justify-content:center;display:flex;flex-direction:column;gap:16px">
+            <div class="pcr-title">Network Status</div>
+            <svg viewBox="0 0 140 140" width="130" height="130">
+              <defs>
+                <linearGradient id="dg1"><stop offset="0%" stop-color="#059669"/><stop offset="100%" stop-color="#34d399"/></linearGradient>
+                <linearGradient id="dg2"><stop offset="0%" stop-color="#d97706"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient>
+                <linearGradient id="dg3"><stop offset="0%" stop-color="#e11d48"/><stop offset="100%" stop-color="#fb7185"/></linearGradient>
+              </defs>
+              <circle cx="70" cy="70" r="52" fill="none" stroke="#f1f5f9" stroke-width="18"/>
+              <circle cx="70" cy="70" r="52" fill="none" stroke="url(#dg1)" stroke-width="18" stroke-dasharray="206 121" stroke-dashoffset="0" transform="rotate(-90 70 70)"/>
+              <circle cx="70" cy="70" r="52" fill="none" stroke="url(#dg2)" stroke-width="18" stroke-dasharray="62 265" stroke-dashoffset="-206" transform="rotate(-90 70 70)"/>
+              <circle cx="70" cy="70" r="52" fill="none" stroke="url(#dg3)" stroke-width="18" stroke-dasharray="59 268" stroke-dashoffset="-268" transform="rotate(-90 70 70)"/>
+              <text x="70" y="66" text-anchor="middle" font-family="Bebas Neue" font-size="20" fill="#0f172a">62%</text>
+              <text x="70" y="80" text-anchor="middle" font-family="Instrument Sans" font-size="9" fill="#94a3b8">Occupied</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Portal Update -->
+      <div class="portal-tab" id="ptab-update">
+        <div class="update-layout">
+          <div class="ul-header"><div class="ul-title">Update Bed Counts</div><div class="ul-sub">Changes reflect on public dashboard instantly</div></div>
+          <div class="update-form-grid">
+            <div class="ufg-card"><div class="ufg-emoji">🛏</div><div class="ufg-label">General Beds Available</div><div class="ufg-input-wrap"><button class="ufg-stepper" onclick="stepVal('uf-gen',-1)">−</button><input type="number" class="ufg-input" id="uf-gen" value="210" min="0" max="300" /><button class="ufg-stepper" onclick="stepVal('uf-gen',1)">+</button></div><div class="ufg-capacity">Capacity: 300</div><div class="ufg-mini-bar"><div id="mb-gen" style="width:70%;background:#22c55e"></div></div></div>
+            <div class="ufg-card"><div class="ufg-emoji">💉</div><div class="ufg-label">ICU Beds Available</div><div class="ufg-input-wrap"><button class="ufg-stepper" onclick="stepVal('uf-icu',-1)">−</button><input type="number" class="ufg-input" id="uf-icu" value="24" min="0" max="60" /><button class="ufg-stepper" onclick="stepVal('uf-icu',1)">+</button></div><div class="ufg-capacity">Capacity: 60</div><div class="ufg-mini-bar"><div id="mb-icu" style="width:40%;background:#f59e0b"></div></div></div>
+            <div class="ufg-card"><div class="ufg-emoji">🫁</div><div class="ufg-label">Oxygen Beds Available</div><div class="ufg-input-wrap"><button class="ufg-stepper" onclick="stepVal('uf-oxy',-1)">−</button><input type="number" class="ufg-input" id="uf-oxy" value="50" min="0" max="80" /><button class="ufg-stepper" onclick="stepVal('uf-oxy',1)">+</button></div><div class="ufg-capacity">Capacity: 80</div><div class="ufg-mini-bar"><div id="mb-oxy" style="width:63%;background:#8b5cf6"></div></div></div>
+            <div class="ufg-card"><div class="ufg-emoji">🔬</div><div class="ufg-label">Ventilator Beds Available</div><div class="ufg-input-wrap"><button class="ufg-stepper" onclick="stepVal('uf-vent',-1)">−</button><input type="number" class="ufg-input" id="uf-vent" value="3" min="0" max="20" /><button class="ufg-stepper" onclick="stepVal('uf-vent',1)">+</button></div><div class="ufg-capacity">Capacity: 20</div><div class="ufg-mini-bar"><div id="mb-vent" style="width:15%;background:#ef4444"></div></div></div>
+          </div>
+          <div class="update-actions">
+            <button class="ua-save" onclick="saveBeds()">✓ Save &amp; Publish</button>
+            <button class="ua-reset" onclick="resetBeds()">↩ Reset</button>
+          </div>
+          <div class="ua-success" id="uaSuccess">✅ Bed availability updated and published!</div>
+        </div>
+      </div>
+
+      <!-- Portal Table -->
+      <div class="portal-tab" id="ptab-table">
+        <div class="portal-table-wrap">
+          <div class="ptw-header"><div class="ptw-title">Current Bed Status</div><div class="ptw-right"><div class="upd-stamp"><span class="upd-dot"></span>Live</div><button class="ptw-export" onclick="showToast('📥 Export started…','info')">⬇ Export CSV</button></div></div>
+          <table class="portal-table">
+            <thead><tr><th>Ward Type</th><th>Total</th><th>Occupied</th><th>Available</th><th>Status</th><th>Updated</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td><span class="td-icon">🛏</span> General Beds</td><td>300</td><td>90</td><td class="td-num green" id="tbl-gen">210</td><td><span class="tbl-badge tbl-green">Available</span></td><td class="td-time">2 min ago</td><td><button class="tbl-edit" onclick="inlineEdit(this,'tbl-gen',300)">Edit</button></td></tr>
+              <tr><td><span class="td-icon">💉</span> ICU Beds</td><td>60</td><td>36</td><td class="td-num amber" id="tbl-icu">24</td><td><span class="tbl-badge tbl-amber">Limited</span></td><td class="td-time">5 min ago</td><td><button class="tbl-edit" onclick="inlineEdit(this,'tbl-icu',60)">Edit</button></td></tr>
+              <tr><td><span class="td-icon">🫁</span> Oxygen Beds</td><td>80</td><td>30</td><td class="td-num green" id="tbl-oxy">50</td><td><span class="tbl-badge tbl-green">Available</span></td><td class="td-time">2 min ago</td><td><button class="tbl-edit" onclick="inlineEdit(this,'tbl-oxy',80)">Edit</button></td></tr>
+              <tr><td><span class="td-icon">🔬</span> Ventilator Beds</td><td>20</td><td>17</td><td class="td-num red" id="tbl-vent">3</td><td><span class="tbl-badge tbl-red">Critical</span></td><td class="td-time">8 min ago</td><td><button class="tbl-edit" onclick="inlineEdit(this,'tbl-vent',20)">Edit</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Portal Log -->
+      <div class="portal-tab" id="ptab-log">
+        <div class="activity-layout">
+          <div class="al-header"><div class="al-title">Activity Log</div><div class="upd-stamp"><span class="upd-dot"></span>Auto-refreshes every 30s</div></div>
+          <div class="activity-feed" id="activityFeed"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════ ADMISSION MODAL ════ -->
+  <div class="modal-overlay" id="admissionModal" onclick="closeModalOutside(event)">
+    <div class="modal-box">
+      <div class="modal-close" onclick="closeAdmissionModal()">✕</div>
+      <div class="modal-steps">
+        <div class="ms-step active" id="ms1"><span>1</span>Patient Info</div>
+        <div class="ms-line"></div>
+        <div class="ms-step" id="ms2"><span>2</span>Medical Details</div>
+        <div class="ms-line"></div>
+        <div class="ms-step" id="ms3"><span>3</span>Confirm</div>
+      </div>
+
+      <!-- Step 1 -->
+      <div class="modal-step-content active" id="msc1">
+        <h3 class="modal-title">Patient Information</h3>
+        <div class="mf-grid">
+          <div class="mf-field"><label>Full Name *</label><input type="text" id="mf-name" placeholder="e.g. Arjun Sharma" class="mf-input" /></div>
+          <div class="mf-field"><label>Age *</label><input type="number" id="mf-age" placeholder="e.g. 42" class="mf-input" /></div>
+          <div class="mf-field"><label>Gender *</label><select id="mf-gender" class="mf-input"><option value="">Select gender</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+          <div class="mf-field"><label>Contact Number *</label><input type="tel" id="mf-phone" placeholder="+91 XXXXX XXXXX" class="mf-input" /></div>
+          <div class="mf-field mf-full"><label>Patient Address</label><input type="text" id="mf-addr" placeholder="House/flat, street, city" class="mf-input" /></div>
+          <div class="mf-field"><label>Emergency Contact Name</label><input type="text" id="mf-ecname" placeholder="Guardian / relative name" class="mf-input" /></div>
+          <div class="mf-field"><label>Emergency Contact Phone</label><input type="tel" id="mf-ecphone" placeholder="+91 XXXXX XXXXX" class="mf-input" /></div>
+        </div>
+        <div class="mf-actions"><button class="mf-next" onclick="nextStep(2)">Next: Medical Details →</button></div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="modal-step-content" id="msc2">
+        <h3 class="modal-title">Medical Details</h3>
+        <div class="mf-grid">
+          <div class="mf-field"><label>Preferred Hospital *</label><select id="mf-hospital" class="mf-input"><option value="">Select hospital</option><option>Apollo Hospitals, Mumbai</option><option>AIIMS Delhi</option><option>Medanta — The Medicity</option><option>Kokilaben Dhirubhai, Mumbai</option><option>Max Super Speciality, Delhi</option></select></div>
+          <div class="mf-field"><label>Bed Type Required *</label><select id="mf-bedtype" class="mf-input"><option value="">Select bed type</option><option>General Bed</option><option>ICU Bed</option><option>Oxygen Bed</option><option>Ventilator Bed</option></select></div>
+          <div class="mf-field"><label>Admission Type</label><select id="mf-admtype" class="mf-input"><option>Emergency</option><option>Planned</option><option>Transfer</option></select></div>
+          <div class="mf-field"><label>Preferred Date</label><input type="date" id="mf-date" class="mf-input" /></div>
+          <div class="mf-field mf-full"><label>Primary Diagnosis / Condition *</label><input type="text" id="mf-diag" placeholder="e.g. Acute respiratory failure, fracture…" class="mf-input" /></div>
+          <div class="mf-field mf-full"><label>Current Medications (if any)</label><textarea id="mf-meds" placeholder="List current medications, dosage…" class="mf-input mf-textarea"></textarea></div>
+          <div class="mf-field mf-full"><label>Known Allergies</label><input type="text" id="mf-allergy" placeholder="e.g. Penicillin, sulfa drugs…" class="mf-input" /></div>
+        </div>
+        <div class="mf-actions"><button class="mf-back" onclick="nextStep(1)">← Back</button><button class="mf-next" onclick="nextStep(3)">Next: Review →</button></div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="modal-step-content" id="msc3">
+        <h3 class="modal-title">Review &amp; Confirm</h3>
+        <div class="confirm-summary" id="confirmSummary"></div>
+        <div class="mf-disclaimer">
+          <input type="checkbox" id="mf-terms" style="accent-color:#0d9488">
+          <label for="mf-terms">I confirm the information is accurate and consent to hospital contact for admission processing.</label>
+        </div>
+        <div class="mf-actions"><button class="mf-back" onclick="nextStep(2)">← Back</button><button class="mf-submit" onclick="submitAdmission()">✓ Submit Request</button></div>
+      </div>
+
+      <!-- Success -->
+      <div class="modal-step-content" id="msc4">
+        <div class="modal-success">
+          <div class="ms-check">✓</div>
+          <div class="ms-title">Request Submitted!</div>
+          <div class="ms-sub">Your admission request has been received. The hospital will contact you within <strong>2 hours</strong>.</div>
+          <div class="ms-ref">Reference: <strong id="ms-refno">—</strong></div>
+          <button class="mf-next" onclick="closeAdmissionModal()" style="margin-top:24px">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
